@@ -1,0 +1,14 @@
+# Terraform
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+terraform.tfvars
+.venv/
+venv/
+__pycache__/
+.env
+*.log
+.DS_Store
+test-source/
