@@ -5,10 +5,15 @@
 *.tfplan
 crash.log
 terraform.tfvars
+#virtualenv
 .venv/
 venv/
 __pycache__/
 .env
+.env.*
 *.log
 .DS_Store
+#testsource/
 test-source/
+*.json
+*.tfstate.*
