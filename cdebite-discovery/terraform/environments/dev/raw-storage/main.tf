@@ -2,13 +2,13 @@
 terraform {
   required_version = ">= 1.11.0"
 
-  backend "s3" {
-    bucket       = "cdebite-tfstate-aa3e39f0-eu-central-1"
-    key          = "dev/raw-storage/terraform.tfstate"
-    region       = "eu-central-1"
-    encrypt      = true
-    use_lockfile = true
-  }
+  #backend "s3" {
+  #bucket       = "cdebite-tfstate-aa3e39f0-eu-central-1"
+  #key          = "dev/raw-storage/terraform.tfstate"
+  #region       = "eu-central-1"
+  #encrypt      = true
+  #use_lockfile = true
+  #}
 
   required_providers {
     aws = {
@@ -32,7 +32,7 @@ provider "aws" {
 }
 
 resource "aws_s3_bucket" "raw" {
-  bucket        = var.raw_bucket_name
+  bucket        = "cdebite-raw-ha244341-eu-central-1"
   force_destroy = false
 }
 
