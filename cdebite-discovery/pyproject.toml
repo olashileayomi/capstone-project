@@ -1,0 +1,23 @@
+[project]
+name = "cdebite-discovery"
+version = "0.1.0"
+requires-python = ">=3.14"
+dependencies = [
+    "boto3>=1.45.2",
+    "cryptography>=51.0.1",
+    "dbt>=2.0.20",
+    "google-api-python-client>=2.204.1",
+    "google-auth>=2.63.7",
+    "openpyxl>=3.1.5",
+    "psycopg[binary]>=3.3.10",
+    "pyarrow>=26.0.1",
+    "snowflake-connector-python>=5.4.0",
+]
+
+[dependency-groups]
+discovery = [
+    "botocore>=1.45.2",
+    "openpyxl>=3.1.5",
+    "pandas>=3.1.2",
+    "pyarrow>=26.0.1",
+]

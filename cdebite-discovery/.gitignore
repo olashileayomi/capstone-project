@@ -18,3 +18,4 @@ test-source/
 *.json
 *.tfstate.*
 *tfplan*
+*.log.*
