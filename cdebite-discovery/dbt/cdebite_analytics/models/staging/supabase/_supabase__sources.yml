@@ -1,0 +1,33 @@
+sources:
+  - name: supabase
+    description: >
+      Transactional tables from the CDEBite Supabase (PostgreSQL) database.
+      Each RAW row holds the full source record in RECORD (VARIANT); fields are
+      extracted, typed and cleaned in the stg_supabase__* models.
+    database: CDEBITE_DB
+    schema: RAW
+    config:
+      loaded_at_field: _LOADED_AT
+      freshness:
+        warn_after: {count: 24, period: hour}
+        error_after: {count: 48, period: hour}
+
+    tables:
+      - name: users
+        identifier: SUPABASE__USERS
+        description: Platform customers. Incremental on updated_at.
+      - name: restaurants
+        identifier: SUPABASE__RESTAURANTS
+        description: Partner restaurants with location and average prep time. Incremental on updated_at.
+      - name: orders
+        identifier: SUPABASE__ORDERS
+        description: One row per order with status timestamps and amounts. Incremental on updated_at.
+      - name: order_items
+        identifier: SUPABASE__ORDER_ITEMS
+        description: Line items per order. Incremental on created_at (no updated_at in source).
+      - name: payments
+        identifier: SUPABASE__PAYMENTS
+        description: Payment attempts per order, including retries (attempt_number). Incremental on updated_at.
+      - name: couriers
+        identifier: SUPABASE__COURIERS
+        description: Delivery couriers. Incremental on created_at (no updated_at in source).

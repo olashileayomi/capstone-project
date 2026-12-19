@@ -1,0 +1,33 @@
+name: cdebite_analytics
+
+profile: cdebite_analytics
+
+seed-paths: ["seeds"]
+model-paths: ["models"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+test-paths: ["tests"]
+analysis-paths: ["analysis"]
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+seeds:
+  # Reference data managed by dbt; RAW is written only by ingestion
+  cdebite_analytics:
+    +schema: staging
+
+models:
+  cdebite_analytics:
+    +static_analysis: strict
+    # Schema names map 1:1 to Snowflake schemas (see macros/generate_schema_name.sql)
+    staging:
+      +schema: staging
+      +materialized: view
+    intermediate:
+      +schema: intermediate
+      +materialized: view
+    marts:
+      +schema: marts
+      +materialized: table

@@ -1,0 +1,25 @@
+sources:
+  - name: gsheets
+    description: >
+      Operational and commercial trackers maintained by hand in Google Sheets,
+      pulled through the Google Sheets API. Static datasets, fully reloaded on
+      each run: RAW keeps every load, so staging keeps only the latest _BATCH_ID.
+      Expect inconsistent casing, whitespace and ID formats.
+    database: CDEBITE_DB
+    schema: RAW
+
+    tables:
+      - name: courier_shifts_incentives
+        identifier: GSHEETS__COURIER_SHIFTS_INCENTIVES
+        description: Courier shifts with base hourly rate and peak bonus per order.
+      - name: marketing_campaigns_promos
+        identifier: GSHEETS__MARKETING_CAMPAIGNS_PROMOS
+        description: Promo codes per campaign with discount rules, validity window and target city.
+      - name: restaurant_commission_contracts
+        identifier: GSHEETS__RESTAURANT_COMMISSION_CONTRACTS
+        description: >
+          Restaurant commission terms with effective_from / effective_to ranges
+          (2099-12-31 means open-ended). Source sheet is spelled "restuarant".
+      - name: support_refunds_disputes
+        identifier: GSHEETS__SUPPORT_REFUNDS_DISPUTES
+        description: Support tickets and refunds per order.

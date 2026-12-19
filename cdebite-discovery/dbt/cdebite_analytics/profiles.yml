@@ -1,0 +1,28 @@
+# Connection settings for dbt. Nothing secret lives here: values come from
+# environment variables so the same file works locally, in Docker and in Airflow.
+#
+#   SNOWFLAKE_ACCOUNT            e.g. EIURJTF-MP05231
+#   SNOWFLAKE_DBT_USER           service user dbt connects as
+#   SNOWFLAKE_PRIVATE_KEY_PATH   path to the user's encrypted .p8 private key
+#   DBT_PRIVATE_KEY_PASSPHRASE   passphrase for that key
+#
+# The schema macro (macros/generate_schema_name.sql) builds every model in the
+# exact schema set by +schema, so `schema` below is only the fallback for
+# anything without one. It must be a schema Terraform created: the transform
+# role cannot create schemas.
+
+cdebite_analytics:
+  target: dev
+
+  outputs:
+    dev:
+      type: snowflake
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT', 'EIURJTF-MP05231') }}"
+      user: "{{ env_var('SNOWFLAKE_DBT_USER', 'CDEBITE_INGESTION_SVC') }}"
+      role: CDEBITE_TRANSFORM_ROLE
+      database: CDEBITE_DB
+      warehouse: CDEBITE_INGESTION_WH
+      schema: STAGING
+      threads: 4
+      private_key_path: "{{ env_var('SNOWFLAKE_PRIVATE_KEY_PATH') }}"
+      private_key_passphrase: "{{ env_var('DBT_PRIVATE_KEY_PASSPHRASE') }}"

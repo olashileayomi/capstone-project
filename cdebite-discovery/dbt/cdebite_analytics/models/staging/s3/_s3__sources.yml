@@ -1,0 +1,25 @@
+sources:
+  - name: s3
+    description: >
+      Partitioned Parquet event and telemetry streams from the CDEBite S3 data
+      lake (year/month/day partitions, which can arrive late). Each RAW row
+      holds the full source record in RECORD (VARIANT).
+    database: CDEBITE_DB
+    schema: RAW
+    config:
+      loaded_at_field: _LOADED_AT
+      freshness:
+        warn_after: {count: 24, period: hour}
+        error_after: {count: 48, period: hour}
+
+    tables:
+      - name: app_events
+        identifier: S3__APP_EVENTS
+        description: >
+          App clickstream events (menu views through checkout). event_properties
+          is a nested struct. Expect duplicate event_ids from retries.
+      - name: driver_gps_pings
+        identifier: S3__DRIVER_GPS_PINGS
+        description: >
+          High-frequency courier GPS pings with speed, heading and status.
+          Expect duplicate ping_ids from retries.
