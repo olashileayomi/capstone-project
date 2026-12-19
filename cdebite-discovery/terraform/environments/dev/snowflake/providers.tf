@@ -29,4 +29,7 @@ provider "snowflake" {
   private_key_passphrase = ephemeral.aws_ssm_parameter.snowflake_private_key_passphrase.value
 
   experimental_features_enabled = ["WRITE_ONLY_ATTRIBUTES"]
+
+  # snowflake_table is still a preview resource in provider 2.25 (raw_tables.tf)
+  preview_features_enabled = ["snowflake_table_resource"]
 }
