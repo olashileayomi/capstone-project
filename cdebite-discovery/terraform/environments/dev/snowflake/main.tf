@@ -12,7 +12,9 @@ resource "snowflake_service_user" "cdebite_ingestion" {
 
   disabled = "false"
 
-  default_role = snowflake_account_role.cdebite_ingestion.name
+  default_role      = snowflake_account_role.cdebite_ingestion.name
+  default_warehouse = snowflake_warehouse.cdebite_ingestion.name
+  default_namespace = "${snowflake_database.cdebite.name}.${snowflake_schema.raw.name}"
 
   default_secondary_roles_option = "NONE"
 
@@ -60,43 +62,54 @@ resource "snowflake_grant_privileges_to_account_role" "transform_database_usage"
   }
 }
 
-# Read access to STAGING
-resource "snowflake_grant_privileges_to_account_role" "transform_staging_usage" {
+# ---------------------------------------------------------------------------
+# RAW: read-only for dbt (data is written by the ingestion role)
+# ---------------------------------------------------------------------------
+resource "snowflake_grant_privileges_to_account_role" "transform_raw_usage" {
   account_role_name = snowflake_account_role.cdebite_transform.name
   privileges        = ["USAGE"]
 
   on_schema {
-    schema_name = snowflake_schema.staging.fully_qualified_name
+    schema_name = snowflake_schema.raw.fully_qualified_name
   }
 }
 
-# Read existing staging tables
-resource "snowflake_grant_privileges_to_account_role" "transform_staging_tables" {
+resource "snowflake_grant_privileges_to_account_role" "transform_raw_tables" {
   account_role_name = snowflake_account_role.cdebite_transform.name
   privileges        = ["SELECT"]
 
   on_schema_object {
     all {
       object_type_plural = "TABLES"
-      in_schema          = snowflake_schema.staging.fully_qualified_name
+      in_schema          = snowflake_schema.raw.fully_qualified_name
     }
   }
 }
 
-# Read future staging tables
-resource "snowflake_grant_privileges_to_account_role" "transform_future_staging_tables" {
+resource "snowflake_grant_privileges_to_account_role" "transform_future_raw_tables" {
   account_role_name = snowflake_account_role.cdebite_transform.name
   privileges        = ["SELECT"]
 
   on_schema_object {
     future {
       object_type_plural = "TABLES"
-      in_schema          = snowflake_schema.staging.fully_qualified_name
+      in_schema          = snowflake_schema.raw.fully_qualified_name
     }
   }
 }
 
-# Build models in INTERMEDIATE
+# ---------------------------------------------------------------------------
+# STAGING / INTERMEDIATE / MARTS: dbt builds (and therefore owns) these objects
+# ---------------------------------------------------------------------------
+resource "snowflake_grant_privileges_to_account_role" "transform_staging_access" {
+  account_role_name = snowflake_account_role.cdebite_transform.name
+  privileges        = ["USAGE", "CREATE TABLE", "CREATE VIEW"]
+
+  on_schema {
+    schema_name = snowflake_schema.staging.fully_qualified_name
+  }
+}
+
 resource "snowflake_grant_privileges_to_account_role" "transform_intermediate_access" {
   account_role_name = snowflake_account_role.cdebite_transform.name
   privileges        = ["USAGE", "CREATE TABLE", "CREATE VIEW"]
@@ -106,36 +119,11 @@ resource "snowflake_grant_privileges_to_account_role" "transform_intermediate_ac
   }
 }
 
-# Build models in MARTS
 resource "snowflake_grant_privileges_to_account_role" "transform_marts_access" {
   account_role_name = snowflake_account_role.cdebite_transform.name
   privileges        = ["USAGE", "CREATE TABLE", "CREATE VIEW"]
 
   on_schema {
     schema_name = snowflake_schema.marts.fully_qualified_name
-  }
-}
-
-resource "snowflake_grant_privileges_to_account_role" "transform_intermediate_objects" {
-  account_role_name = snowflake_account_role.cdebite_transform.name
-  privileges        = ["SELECT"]
-
-  on_schema_object {
-    all {
-      object_type_plural = "TABLES"
-      in_schema          = snowflake_schema.intermediate.fully_qualified_name
-    }
-  }
-}
-
-resource "snowflake_grant_privileges_to_account_role" "transform_marts_objects" {
-  account_role_name = snowflake_account_role.cdebite_transform.name
-  privileges        = ["SELECT"]
-
-  on_schema_object {
-    all {
-      object_type_plural = "TABLES"
-      in_schema          = snowflake_schema.marts.fully_qualified_name
-    }
   }
 }
