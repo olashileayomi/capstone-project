@@ -18,6 +18,10 @@ resource "snowflake_service_user" "cdebite_ingestion" {
 
   default_secondary_roles_option = "NONE"
 
+  # Sessions (ingestion and dbt) run in UTC instead of the account default
+  # (America/Los_Angeles), so loaded and derived timestamps are in UTC.
+  timezone = "UTC"
+
   rsa_public_key_wo = ephemeral.aws_ssm_parameter.snowflake_public_key.value
 
   rsa_public_key_wo_version = 1
@@ -126,4 +130,19 @@ resource "snowflake_grant_privileges_to_account_role" "transform_marts_access" {
   on_schema {
     schema_name = snowflake_schema.marts.fully_qualified_name
   }
+}
+
+# ---------------------------------------------------------------------------
+# Role hierarchy: custom roles roll up to SYSADMIN (Snowflake best practice),
+# so SYSADMIN can manage the objects they own and they appear in the
+# Snowsight role graph.
+# ---------------------------------------------------------------------------
+resource "snowflake_grant_account_role" "ingestion_to_sysadmin" {
+  role_name        = snowflake_account_role.cdebite_ingestion.name
+  parent_role_name = "SYSADMIN"
+}
+
+resource "snowflake_grant_account_role" "transform_to_sysadmin" {
+  role_name        = snowflake_account_role.cdebite_transform.name
+  parent_role_name = "SYSADMIN"
 }
