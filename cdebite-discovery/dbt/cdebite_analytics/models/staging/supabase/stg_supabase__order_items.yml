@@ -1,0 +1,21 @@
+models:
+  - name: stg_supabase__order_items
+    description: One row per order line item.
+    data_tests:
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "quantity > 0 and abs(line_total - quantity * unit_price) <= 0.01"
+          config:
+            severity: warn
+    columns:
+      - name: order_item_id
+        data_tests: [unique, not_null]
+      - name: order_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_supabase__orders')
+                field: order_id
+              config:
+                severity: warn

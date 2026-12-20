@@ -1,0 +1,6 @@
+models:
+  - name: stg_supabase__restaurants
+    description: Partner restaurants, one row per restaurant (latest version).
+    columns:
+      - name: restaurant_id
+        data_tests: [unique, not_null]

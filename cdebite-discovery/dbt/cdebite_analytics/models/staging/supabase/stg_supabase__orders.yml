@@ -1,0 +1,48 @@
+models:
+  - name: stg_supabase__orders
+    description: One row per order (latest version), with status timestamps and amounts.
+    data_tests:
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "subtotal_amount >= 0 and delivery_fee >= 0 and discount_amount >= 0 and total_amount >= 0"
+          config:
+            severity: warn
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "not (delivered_at is not null and cancelled_at is not null)"
+          config:
+            severity: warn
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: user_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_supabase__users')
+                field: user_id
+              config:
+                severity: warn
+      - name: restaurant_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_supabase__restaurants')
+                field: restaurant_id
+              config:
+                severity: warn
+      - name: courier_id
+        description: Null until a courier is assigned (e.g. orders cancelled early).
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_supabase__couriers')
+                field: courier_id
+              config:
+                severity: warn
+      - name: promo_code
+        description: Upper-cased so it matches the marketing promos sheet.
+      - name: placed_at
+        data_tests: [not_null]

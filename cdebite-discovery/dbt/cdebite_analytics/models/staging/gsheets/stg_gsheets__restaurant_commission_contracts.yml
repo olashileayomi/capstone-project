@@ -1,0 +1,30 @@
+models:
+  - name: stg_gsheets__restaurant_commission_contracts
+    description: >
+      Restaurant commission terms as date ranges, from the latest sheet
+      snapshot. Join on restaurant_id and order date between effective_from
+      and effective_to to get the rate that applied to an order.
+    data_tests:
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "effective_to >= effective_from and commission_pct between 0 and 100"
+          config:
+            severity: warn
+    columns:
+      - name: contract_id
+        data_tests: [unique, not_null]
+      - name: restaurant_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_supabase__restaurants')
+                field: restaurant_id
+              config:
+                severity: warn
+      - name: effective_from
+        data_tests: [not_null]
+      - name: effective_to
+        data_tests: [not_null]
+      - name: is_current
+        description: True for the contract that is still running (effective_to 2099-12-31).

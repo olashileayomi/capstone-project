@@ -1,0 +1,18 @@
+models:
+  - name: stg_s3__app_events
+    description: >
+      App clickstream events, one row per event_id after removing retry and
+      re-delivery duplicates. Incremental (merge on event_id).
+    columns:
+      - name: event_id
+        data_tests: [unique, not_null]
+      - name: event_name
+        data_tests: [not_null]
+      - name: event_timestamp
+        data_tests: [not_null]
+      - name: event_properties
+        description: Parsed from the source JSON string; null when the string is not valid JSON.
+      - name: ingestion_lag_seconds
+        description: Seconds between the event happening and the platform receiving it.
+      - name: promo_code
+        description: Upper-cased so it matches orders and the promos sheet.

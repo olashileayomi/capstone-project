@@ -1,0 +1,16 @@
+models:
+  - name: stg_supabase__users
+    description: Platform customers, one row per user (latest version). Emails are trimmed and lower-cased.
+    data_tests:
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "email is null or is_valid_email"
+          config:
+            severity: warn
+    columns:
+      - name: user_id
+        data_tests: [unique, not_null]
+      - name: email
+        description: Trimmed, lower-cased, inner spaces removed.
+      - name: is_valid_email
+        description: False when the cleaned email does not look like name@domain.tld.

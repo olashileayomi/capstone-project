@@ -1,0 +1,25 @@
+models:
+  - name: stg_gsheets__support_refunds_disputes
+    description: Support tickets and refunds per order, from the latest sheet snapshot.
+    columns:
+      - name: ticket_id
+        data_tests: [unique, not_null]
+      - name: order_id
+        description: Cleaned to a lower-case UUID; see order_id_raw for what was typed.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_supabase__orders')
+                field: order_id
+              config:
+                severity: warn
+      - name: order_id_raw
+        description: order_id exactly as entered in the sheet.
+      - name: refund_amount
+        data_tests:
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: ">= 0"
+              config:
+                severity: warn

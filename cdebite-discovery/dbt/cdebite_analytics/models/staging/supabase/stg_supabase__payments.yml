@@ -1,0 +1,24 @@
+models:
+  - name: stg_supabase__payments
+    description: >
+      One row per payment attempt. Retries are separate rows for the same
+      order_id with increasing attempt_number.
+    columns:
+      - name: payment_id
+        data_tests: [unique, not_null]
+      - name: order_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_supabase__orders')
+                field: order_id
+              config:
+                severity: warn
+      - name: amount
+        data_tests:
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: "> 0"
+              config:
+                severity: warn

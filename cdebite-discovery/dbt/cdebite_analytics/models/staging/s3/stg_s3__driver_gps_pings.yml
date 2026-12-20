@@ -1,0 +1,27 @@
+models:
+  - name: stg_s3__driver_gps_pings
+    description: >
+      Courier GPS pings, one row per ping_id after removing retry and
+      re-delivery duplicates. Incremental (merge on ping_id).
+    data_tests:
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "latitude between -90 and 90 and longitude between -180 and 180"
+          config:
+            severity: warn
+    columns:
+      - name: ping_id
+        data_tests: [unique, not_null]
+      - name: courier_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_supabase__couriers')
+                field: courier_id
+              config:
+                severity: warn
+      - name: ping_timestamp
+        data_tests: [not_null]
+      - name: receive_lag_seconds
+        description: Seconds between the ping and the platform receiving it.

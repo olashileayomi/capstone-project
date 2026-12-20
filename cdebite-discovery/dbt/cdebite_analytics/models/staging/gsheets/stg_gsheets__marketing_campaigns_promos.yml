@@ -1,0 +1,17 @@
+models:
+  - name: stg_gsheets__marketing_campaigns_promos
+    description: Promo codes and their discount rules, from the latest sheet snapshot.
+    data_tests:
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "end_date >= start_date"
+          config:
+            severity: warn
+    columns:
+      - name: promo_code
+        description: Upper-cased; unique after normalising casing.
+        data_tests: [unique, not_null]
+      - name: discount_type
+        data_tests: [not_null]
+      - name: discount_value
+        data_tests: [not_null]

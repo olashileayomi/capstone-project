@@ -1,0 +1,6 @@
+models:
+  - name: stg_supabase__couriers
+    description: Delivery couriers, one row per courier.
+    columns:
+      - name: courier_id
+        data_tests: [unique, not_null]
