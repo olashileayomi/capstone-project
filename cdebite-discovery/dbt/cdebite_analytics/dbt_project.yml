@@ -13,11 +13,6 @@ clean-targets:
   - "target"
   - "dbt_packages"
 
-seeds:
-  # Reference data managed by dbt; RAW is written only by ingestion
-  cdebite_analytics:
-    +schema: staging
-
 models:
   cdebite_analytics:
     +static_analysis: strict
@@ -31,3 +26,10 @@ models:
     marts:
       +schema: marts
       +materialized: table
+
+vars:
+  # Business rules used by the intermediate models; change here, not in SQL.
+  local_timezone: "Europe/Lisbon"            # CDEBite operates in Portugal
+  late_delivery_minutes: 45                  # placed -> delivered above this is late
+  peak_hours_local: [12, 13, 14, 19, 20, 21] # lunch and dinner peaks, local time
+  repeat_order_window_days: 30               # "came back" = ordered again within this many days
