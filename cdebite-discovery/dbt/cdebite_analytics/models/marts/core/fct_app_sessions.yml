@@ -1,0 +1,33 @@
+models:
+  - name: fct_app_sessions
+    description: "One row per app session with the funnel steps reached and where it dropped off."
+    columns:
+      - name: session_id
+        data_tests:
+          - unique
+          - not_null
+      - name: user_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: user_id
+              config:
+                severity: warn
+      - name: order_id
+        description: "Set when the session placed an order."
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('fct_orders')
+                field: order_id
+              config:
+                severity: warn
+      - name: session_date_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+              config:
+                severity: error

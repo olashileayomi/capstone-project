@@ -1,0 +1,8 @@
+models:
+  - name: dim_couriers
+    description: "One row per courier with shift totals and average pay rates."
+    columns:
+      - name: courier_id
+        data_tests:
+          - unique
+          - not_null

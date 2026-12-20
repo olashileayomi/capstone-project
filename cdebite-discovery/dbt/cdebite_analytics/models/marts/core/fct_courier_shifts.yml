@@ -1,0 +1,25 @@
+models:
+  - name: fct_courier_shifts
+    description: "One row per courier shift with hours, pay and deliveries. is_idle_shift marks paid shifts with no deliveries."
+    columns:
+      - name: shift_id
+        data_tests:
+          - unique
+          - not_null
+      - name: courier_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_couriers')
+                field: courier_id
+              config:
+                severity: warn
+      - name: shift_date_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+              config:
+                severity: error

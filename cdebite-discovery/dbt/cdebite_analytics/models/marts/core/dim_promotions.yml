@@ -1,0 +1,8 @@
+models:
+  - name: dim_promotions
+    description: "One row per promo code with the campaign rules from the marketing sheet."
+    columns:
+      - name: promo_code
+        data_tests:
+          - unique
+          - not_null

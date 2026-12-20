@@ -1,0 +1,26 @@
+models:
+  - name: fct_support_tickets
+    description: "One row per support ticket, linked to the order and its delivery performance."
+    columns:
+      - name: ticket_id
+        data_tests:
+          - unique
+          - not_null
+      - name: order_id
+        description: "Cleaned order ID (see order_id_raw for what was typed in the sheet)."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('fct_orders')
+                field: order_id
+              config:
+                severity: error
+      - name: ticket_date_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+              config:
+                severity: error

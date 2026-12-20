@@ -1,0 +1,56 @@
+models:
+  - name: fct_orders
+    description: "One row per order: profitability, delivery performance, payment, promotion and customer behaviour. The central fact table."
+    columns:
+      - name: order_id
+        data_tests:
+          - unique
+          - not_null
+      - name: user_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: user_id
+              config:
+                severity: error
+      - name: restaurant_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_restaurants')
+                field: restaurant_id
+              config:
+                severity: error
+      - name: courier_id
+        description: "Null until a courier is assigned."
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_couriers')
+                field: courier_id
+              config:
+                severity: error
+      - name: promo_code
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_promotions')
+                field: promo_code
+              config:
+                severity: warn
+      - name: order_date_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+              config:
+                severity: error
+      - name: net_contribution_margin
+        description: "Commission + delivery fee - promo discount - courier cost - approved refunds (EUR). Zero revenue for orders not delivered."
+      - name: primary_delay_reason
+        description: "For late orders: the stage most to blame."

@@ -1,0 +1,18 @@
+models:
+  - name: dim_customers
+    description: "One row per customer with profile, lifetime order stats and segment (never_ordered, one_time, occasional, regular, loyal)."
+    columns:
+      - name: user_id
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_segment
+        description: "Based on total_orders: 0 never_ordered, 1 one_time, 2-5 occasional, 6-10 regular, 11+ loyal."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [never_ordered, one_time, occasional, regular, loyal]
+      - name: acquisition_promo_code
+        description: "Promo code used on the customer's first order, if any."
+      - name: lifetime_net_contribution_margin
+        description: "Sum of net_contribution_margin across the customer's orders."

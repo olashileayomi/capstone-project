@@ -1,0 +1,13 @@
+models:
+  - name: dim_date
+    description: "One row per calendar day (2025-2027) with year, month, week and weekday attributes."
+    columns:
+      - name: date_key
+        data_tests:
+          - unique
+          - not_null
+      - name: date_day
+        description: "Calendar date."
+        data_tests:
+          - unique
+          - not_null

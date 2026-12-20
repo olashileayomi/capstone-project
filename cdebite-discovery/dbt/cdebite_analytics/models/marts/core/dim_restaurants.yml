@@ -1,0 +1,10 @@
+models:
+  - name: dim_restaurants
+    description: "One row per restaurant with its current commission terms. Historical rates are on each order in fct_orders."
+    columns:
+      - name: restaurant_id
+        data_tests:
+          - unique
+          - not_null
+      - name: current_commission_pct
+        description: "Commission of the contract still running (effective_to 2099-12-31)."
