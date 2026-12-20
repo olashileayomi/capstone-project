@@ -1,0 +1,27 @@
+models:
+  - name: int_orders__promotions
+    description: >
+      One row per order that used a promo code, with its campaign and whether the
+      use followed the campaign rules (dates, target city, minimum basket) and
+      the discount matched the campaign.
+    data_tests:
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "is_known_promo"
+          config:
+            severity: warn
+    columns:
+      - name: order_id
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_supabase__orders')
+                field: order_id
+              config:
+                severity: error
+      - name: expected_discount_amount
+        description: "Discount the campaign rules give for this basket."
+      - name: is_eligible_use
+        description: "True only when the code is known and used within its dates, city and minimum basket."

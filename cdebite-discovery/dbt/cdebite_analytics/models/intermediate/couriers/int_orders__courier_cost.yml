@@ -1,0 +1,33 @@
+models:
+  - name: int_orders__courier_cost
+    description: >
+      One row per delivered order with the cost of the courier's time on it:
+      hourly rate x minutes from pickup to delivery, plus the peak bonus for
+      on-shift peak-hour orders. Idle shift hours are a capacity cost reported
+      in int_courier_shifts__utilisation, not charged to orders.
+    data_tests:
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "courier_cost >= 0"
+          config:
+            severity: warn
+    columns:
+      - name: order_id
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_supabase__orders')
+                field: order_id
+              config:
+                severity: error
+      - name: courier_cost_method
+        description: "Where the hourly rate came from: shift_rate, courier_average_rate or city_average_rate."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [shift_rate, courier_average_rate, city_average_rate]
+      - name: courier_cost
+        description: "time_cost + peak_bonus."

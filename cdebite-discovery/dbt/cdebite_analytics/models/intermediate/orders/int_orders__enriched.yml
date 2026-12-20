@@ -1,0 +1,36 @@
+models:
+  - name: int_orders__enriched
+    description: >
+      One row per order with payments, commission, promotion, customer history,
+      refunds, courier cost and delivery timings joined in, plus platform revenue
+      and net contribution margin. Source for the order facts in marts.
+    data_tests:
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "not is_delivered or is_paid"
+          config:
+            severity: warn
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "not is_delivered or courier_cost is not null"
+          config:
+            severity: warn
+    columns:
+      - name: order_id
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_supabase__orders')
+                field: order_id
+              config:
+                severity: error
+      - name: net_contribution_margin
+        description: "platform_revenue - promo_cost - courier_cost_incurred - refund_cost."
+      - name: platform_revenue
+        description: "Commission plus delivery fee, for delivered orders only."
+      - name: is_margin_final
+        description: "True for delivered or cancelled orders; in-progress orders may still change."
+      - name: courier_cost_method
+        description: "Where the courier hourly rate came from: shift_rate, courier_average_rate or city_average_rate."

@@ -1,0 +1,22 @@
+models:
+  - name: int_orders__gps_route
+    description: >
+      One row per order with GPS pings: ping count, straight-line route
+      distance, speeds, GPS accuracy and lowest battery level.
+    data_tests:
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "route_distance_km >= 0"
+          config:
+            severity: error
+    columns:
+      - name: order_id
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_supabase__orders')
+                field: order_id
+              config:
+                severity: warn

@@ -1,0 +1,18 @@
+models:
+  - name: int_courier_shifts__utilisation
+    description: >
+      One row per courier shift with deliveries, pay (base plus peak bonus) and
+      cost per delivered order.
+    data_tests:
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "total_pay >= 0 and orders_delivered >= 0"
+          config:
+            severity: error
+    columns:
+      - name: shift_id
+        data_tests:
+          - unique
+          - not_null
+      - name: pay_per_delivered_order
+        description: "total_pay / orders_delivered; null for shifts with no deliveries."

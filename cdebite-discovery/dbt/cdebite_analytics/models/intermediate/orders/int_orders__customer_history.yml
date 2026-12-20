@@ -1,0 +1,26 @@
+models:
+  - name: int_orders__customer_history
+    description: >
+      One row per order with its place in the customer's history: order number,
+      gap since the previous order and whether the customer came back.
+    data_tests:
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "customer_order_number >= 1"
+          config:
+            severity: error
+    columns:
+      - name: order_id
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_supabase__orders')
+                field: order_id
+              config:
+                severity: error
+      - name: has_repeat_order_in_window
+        description: "Customer ordered again within repeat_order_window_days (dbt var)."
+      - name: has_full_price_repeat_in_window
+        description: "That next order used no promo: the discount led to a paying habit."

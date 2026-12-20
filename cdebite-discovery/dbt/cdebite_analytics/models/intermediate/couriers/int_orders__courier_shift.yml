@@ -1,0 +1,20 @@
+models:
+  - name: int_orders__courier_shift
+    description: >
+      One row per order with the courier shift it was picked up in (if any), its
+      local placement hour and whether that hour is a peak hour.
+    columns:
+      - name: order_id
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_supabase__orders')
+                field: order_id
+              config:
+                severity: error
+      - name: is_within_courier_shift
+        description: "False is a shift coverage gap: no shift of that courier covers the pickup."
+      - name: is_peak_hour
+        description: "Placed during peak_hours_local (dbt var), in Lisbon time."

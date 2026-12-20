@@ -1,0 +1,26 @@
+models:
+  - name: int_orders__refunds
+    description: >
+      One row per order with a support ticket: approved and pending refunds and
+      the complaint reasons.
+    data_tests:
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "refund_approved_amount >= 0 and refund_pending_amount >= 0"
+          config:
+            severity: warn
+    columns:
+      - name: order_id
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_supabase__orders')
+                field: order_id
+              config:
+                severity: warn
+      - name: refund_approved_amount
+        description: "Refunds already approved: a cost to the platform."
+      - name: refund_pending_amount
+        description: "Refunds not yet decided: a possible future cost."

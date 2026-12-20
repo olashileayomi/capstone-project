@@ -1,0 +1,31 @@
+models:
+  - name: int_orders__payments
+    description: >
+      One row per order with payment attempts, retries and the successful payment.
+      Every order except cancelled ones has exactly one successful attempt.
+    data_tests:
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "successful_payments <= 1"
+          config:
+            severity: warn
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "not has_payment_retry or failed_payment_attempts > 0"
+          config:
+            severity: error
+    columns:
+      - name: order_id
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_supabase__orders')
+                field: order_id
+              config:
+                severity: error
+      - name: has_payment_retry
+        description: "True when the order had more than one payment attempt (every retry follows a failed attempt)."
+      - name: amount_paid
+        description: "Sum of successful attempts; equals total_amount for paid orders."

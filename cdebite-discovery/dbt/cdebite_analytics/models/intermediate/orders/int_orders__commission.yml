@@ -1,0 +1,26 @@
+models:
+  - name: int_orders__commission
+    description: >
+      One row per order with the restaurant commission contract in force on the
+      order date and the commission earned on the food subtotal.
+    data_tests:
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "has_commission_contract"
+          config:
+            severity: warn
+    columns:
+      - name: order_id
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_supabase__orders')
+                field: order_id
+              config:
+                severity: error
+      - name: commission_amount
+        description: "subtotal_amount x commission_pct / 100, rounded to cents."
+      - name: has_commission_contract
+        description: "False when no contract covers the order date (commission unknown)."

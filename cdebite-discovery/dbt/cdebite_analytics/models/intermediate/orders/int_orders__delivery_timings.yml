@@ -1,0 +1,32 @@
+models:
+  - name: int_orders__delivery_timings
+    description: >
+      One row per order with stage durations (accept, prepare, transit), overruns
+      against benchmarks, lateness and the primary delay reason for late orders.
+    data_tests:
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "minutes_to_deliver is null or minutes_to_deliver >= 0"
+          config:
+            severity: error
+    columns:
+      - name: order_id
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_supabase__orders')
+                field: order_id
+              config:
+                severity: error
+      - name: primary_delay_reason
+        description: "For late orders: restaurant_preparation, order_acceptance, courier_transit, shift_coverage_gap, peak_hour_congestion or no_single_stage."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [restaurant_preparation, order_acceptance, courier_transit, shift_coverage_gap, peak_hour_congestion, no_single_stage]
+      - name: is_late
+        description: "minutes_to_deliver above late_delivery_minutes (dbt var)."
+      - name: cancellation_stage
+        description: "For cancelled orders: before_preparation, during_preparation or after_pickup."

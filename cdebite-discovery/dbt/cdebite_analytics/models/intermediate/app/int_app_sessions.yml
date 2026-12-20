@@ -1,0 +1,20 @@
+models:
+  - name: int_app_sessions
+    description: >
+      One row per app session with the funnel steps reached, the furthest step,
+      whether it converted to an order and where it dropped off.
+    data_tests:
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "furthest_funnel_step between 1 and 5"
+          config:
+            severity: warn
+    columns:
+      - name: session_id
+        data_tests:
+          - unique
+          - not_null
+      - name: furthest_funnel_step
+        description: "1 app_opened, 2 restaurant_viewed, 3 item_added, 4 checkout_started, 5 order_placed."
+      - name: dropped_off_after
+        description: "Last step reached by sessions that did not place an order."
