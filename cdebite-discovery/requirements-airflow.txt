@@ -1,0 +1,13 @@
+# Python packages the CDEBite DAGs need on top of the Airflow base image.
+# Left unpinned on purpose: pip then keeps the versions the Airflow image
+# already ships (several of these come with Airflow's providers) and only
+# adds what is missing. dbt is installed separately (see Dockerfile).
+apache-airflow-providers-smtp
+boto3
+cryptography
+google-api-python-client
+google-auth
+openpyxl
+psycopg[binary]
+pyarrow
+snowflake-connector-python

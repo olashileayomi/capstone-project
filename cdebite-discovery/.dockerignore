@@ -1,0 +1,15 @@
+# Keep the image small and free of secrets and local state.
+.venv/
+**/__pycache__/
+.ruff_cache/
+.env
+.env.*
+data/
+test-source/
+terraform/
+airflow/logs/
+dbt/cdebite_analytics/target/
+dbt/cdebite_analytics/dbt_packages/
+dbt/cdebite_analytics/logs/
+dbt/cdebite_analytics/.vscode/
+uv.lock

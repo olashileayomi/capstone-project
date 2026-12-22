@@ -19,3 +19,8 @@ test-source/
 *.tfstate.*
 *tfplan*
 *.log.*
+
+# Airflow / Docker
+airflow/logs/
+airflow/config/airflow.cfg
+!.env.example
