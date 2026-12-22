@@ -19,6 +19,20 @@ Findings from the October 2026 data are under [Insights](#insights).
 
 ## Architecture
 
+![CDEBite data architecture: sources, S3 raw lake, Snowflake layers built with dbt, orchestrated by Airflow in a Docker image, provisioned with Terraform, and serving BI, ML and downstream tools](docs/images/cdebite-data-architecture.png)
+
+The drawing shows the whole platform:
+- **Sources** on the left.
+- **Extraction and load** into the S3 raw lake.
+- **The Snowflake layers built by dbt:** RAW, staging, intermediate and marts.
+- **Around the pipeline:** Airflow orchestrates it from inside the Docker
+  Hub image, and Terraform provisions the infrastructure.
+- **The intended consumers** on the right: BI dashboards, ML models and
+  other downstream tools. The marts are designed to serve them, but they are
+  not built in this project.
+
+### Pipeline flow
+
 ```mermaid
 flowchart LR
     subgraph Sources
@@ -91,6 +105,7 @@ capstone-project/
 ├── .github/workflows/
 │   ├── ci.yml                    # lint + validate + test build (every PR and push to main)
 │   └── cd.yml                    # build and push the image to Docker Hub (after CI on main)
+├── docs/images/                  # architecture drawing used in this README
 └── cdebite-discovery/
     ├── airflow/
     │   ├── dags/                 # cdebite_daily, cdebite_gsheets_refresh, cdebite_full_backfill
