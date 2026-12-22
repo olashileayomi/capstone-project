@@ -1,8 +1,12 @@
 """Daily CDEBite pipeline: extract and load new data, then build and test dbt.
 
-    Supabase (6 tables, the day's window)  ─┐
-                                            ├─► source freshness ─► dbt staging
-    S3 events (2 streams, day + lookback)  ─┘          ─► dbt intermediate ─► dbt marts
+    Supabase (6 tables, the day's window)  ─┐    ┌─► source freshness (monitor)
+                                            ├────┤
+    S3 events (2 streams, day + lookback)  ─┘    └─► dbt staging ─► intermediate ─► marts
+
+Source freshness is a monitor, not a gate: it runs beside the dbt builds, so
+stale sources fail that task and send the alert email, while the warehouse
+still rebuilds from the data RAW already holds.
 
 Incremental and idempotent:
 - Supabase loads only rows whose updated_at (or created_at) falls in the
@@ -66,7 +70,9 @@ def cdebite_daily():
         start, _ = _window(context)
         return run_s3_events(entity, batch_id=context["run_id"], logical_date=start.date())
 
-    @task
+    # No retries: stale data does not fix itself within minutes, so retrying
+    # would only delay the alert.
+    @task(retries=0)
     def check_source_freshness() -> None:
         """Fail (and alert) if a source has not been loaded recently enough."""
         from src.orchestration.dbt_runner import run_dbt
@@ -95,7 +101,8 @@ def cdebite_daily():
         load_supabase_table.expand(table=list(settings.SUPABASE_TABLES)),
         load_s3_stream.expand(entity=list(settings.S3_EVENT_ENTITIES)),
     ]
-    loads >> check_source_freshness() >> dbt_build_staging() >> dbt_build_intermediate() >> dbt_build_marts()
+    loads >> check_source_freshness()
+    loads >> dbt_build_staging() >> dbt_build_intermediate() >> dbt_build_marts()
 
 
 cdebite_daily()
