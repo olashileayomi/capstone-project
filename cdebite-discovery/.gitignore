@@ -19,6 +19,8 @@ test-source/
 *.tfstate.*
 *tfplan*
 *.log.*
+.vscode/
+
 
 # Airflow / Docker
 airflow/logs/
