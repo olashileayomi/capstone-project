@@ -33,7 +33,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10
+      # setup-uv publishes no moving major tag (v10) since v8: pin the full version
+      - uses: astral-sh/setup-uv@v10.4.2
       # Pinned so CI applies exactly the rule set used locally
       - run: uvx ruff@0.17.8 check --output-format github .
 
