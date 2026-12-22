@@ -9,14 +9,19 @@ Each Parquet row is stored whole in the RECORD VARIANT column, next to load
 metadata. Files keep their lake path inside the stage, so _SOURCE_FILE shows
 exactly which lake object a row came from.
 
-Idempotency: Snowflake keeps 64 days of load history per table and skips a
-staged file it has already loaded with the same name and content. Extractors
-reuse existing lake files on reruns, so re-running a load does not duplicate
-rows. Staged files are removed after every load.
+Idempotency: Snowflake's own load history cannot be relied on here, because
+every PUT re-encrypts the file and Snowflake then sees it as a new file. So
+before loading, the loader asks RAW which lake files are already there: a
+file counts as loaded when RAW has rows with its _SOURCE_FILE and the same
+_extracted_at it was written with (S3 metadata "extracted-at"). A rewritten
+lake file (for example a re-delivered S3 partition) has a new _extracted_at
+and is loaded again; staging keeps the latest version. Staged files are
+removed after every load.
 """
 
 import logging
 import tempfile
+from datetime import datetime
 from pathlib import Path
 
 import snowflake.connector
@@ -40,7 +45,8 @@ def get_connection() -> snowflake.connector.SnowflakeConnection:
         schema=settings.SNOWFLAKE_SCHEMA,
         authenticator="SNOWFLAKE_JWT",
         private_key=get_private_key_bytes(),
-        session_parameters={"QUERY_TAG": "cdebite_ingestion"},
+        # UTC so _LOADED_AT and timestamps read from Parquet are stored in UTC
+        session_parameters={"QUERY_TAG": "cdebite_ingestion", "TIMEZONE": "UTC"},
     )
 
 
@@ -60,6 +66,39 @@ def _copy_sql(table: str, entity_dir: str, files: list[str], batch_id: str) -> s
     """
 
 
+def _already_loaded(cursor, table: str, keys: list[str]) -> set[str]:
+    """Lake keys whose current version is already in RAW.<table>."""
+    versions: dict[str, datetime | None] = {}
+    for key in keys:
+        metadata = lake.object_metadata(key)
+        if metadata is None:
+            raise FileNotFoundError(f"s3://{settings.RAW_LAKE_BUCKET}/{key} does not exist")
+        extracted_at = metadata.get("extracted-at")
+        versions[key] = datetime.fromisoformat(extracted_at) if extracted_at else None
+
+    loaded: dict[str, set[datetime]] = {}
+    for i in range(0, len(keys), _COPY_FILES_LIMIT):
+        chunk = keys[i : i + _COPY_FILES_LIMIT]
+        placeholders = ", ".join(["%s"] * len(chunk))
+        cursor.execute(
+            f"""
+            SELECT DISTINCT _SOURCE_FILE, RECORD:"_extracted_at"::TIMESTAMP_TZ
+            FROM {settings.SNOWFLAKE_SCHEMA}.{table}
+            WHERE _SOURCE_FILE IN ({placeholders})
+            """,
+            chunk,
+        )
+        for source_file, extracted_at in cursor.fetchall():
+            loaded.setdefault(source_file, set()).add(extracted_at)
+
+    # A file without "extracted-at" metadata counts as loaded if its key is in RAW.
+    return {
+        key
+        for key, version in versions.items()
+        if key in loaded and (version is None or version in loaded[key])
+    }
+
+
 def load_files(source: str, entity: str, keys: list[str], *, batch_id: str) -> int:
     """Load lake files for one entity into RAW.<SOURCE>__<ENTITY>; return rows loaded."""
     batch_id = lake.validate_batch_id(batch_id)
@@ -76,6 +115,15 @@ def load_files(source: str, entity: str, keys: list[str], *, batch_id: str) -> i
     rows_loaded = 0
     with tempfile.TemporaryDirectory(prefix="cdebite_load_") as tmp, get_connection() as conn:
         cursor = conn.cursor()
+        skipped = _already_loaded(cursor, table, keys)
+        if skipped:
+            log.info("%s: %d file(s) already loaded, skipping: %s", table, len(skipped),
+                     sorted(skipped))
+        keys = [key for key in keys if key not in skipped]
+        if not keys:
+            cursor.close()
+            log.info("%s: nothing new to load", table)
+            return 0
         try:
             # 1. Download each lake file and PUT it to the stage under its lake path.
             for key in keys:

@@ -95,24 +95,26 @@ def extract_table(
     extracted_at = lake.utc_now()
     keys: list[str] = []
 
-    with get_connection() as conn:
-        # Named (server-side) cursor streams rows instead of loading the whole table.
-        with conn.cursor(name=f"extract_{table}") as cursor:
-            cursor.execute(
-                _query(table, watermark, incremental),
-                {"start": window_start, "end": window_end} if incremental else None,
+    # Named (server-side) cursor streams rows instead of loading the whole table.
+    with (
+        get_connection() as conn,
+        conn.cursor(name=f"extract_{table}") as cursor,
+    ):
+        cursor.execute(
+            _query(table, watermark, incremental),
+            {"start": window_start, "end": window_end} if incremental else None,
+        )
+        part = 0
+        while rows := cursor.fetchmany(settings.SUPABASE_BATCH_SIZE):
+            records = [{k: _to_arrow_value(v) for k, v in row.items()} for row in rows]
+            arrow_table = lake.add_metadata(
+                pa.Table.from_pylist(records),
+                source=source,
+                batch_id=batch_id,
+                extracted_at=extracted_at,
             )
-            part = 0
-            while rows := cursor.fetchmany(settings.SUPABASE_BATCH_SIZE):
-                records = [{k: _to_arrow_value(v) for k, v in row.items()} for row in rows]
-                arrow_table = lake.add_metadata(
-                    pa.Table.from_pylist(records),
-                    source=source,
-                    batch_id=batch_id,
-                    extracted_at=extracted_at,
-                )
-                keys.append(lake.write_parquet(arrow_table, f"{prefix}part-{part:05d}.parquet"))
-                part += 1
+            keys.append(lake.write_parquet(arrow_table, f"{prefix}part-{part:05d}.parquet"))
+            part += 1
 
     if not keys:
         log.info("No rows in %s for this window; nothing written", table)

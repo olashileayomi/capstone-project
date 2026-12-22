@@ -1,5 +1,6 @@
 
 import json
+
 import boto3
 import psycopg
 from psycopg.rows import dict_row

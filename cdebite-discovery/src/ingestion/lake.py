@@ -91,7 +91,15 @@ def utc_now() -> datetime:
 
 
 def write_parquet(table: pa.Table, key: str, *, metadata: dict[str, str] | None = None) -> str:
-    """Write a table to the raw lake as Snappy Parquet and return its key."""
+    """Write a table to the raw lake as Snappy Parquet and return its key.
+
+    The file's _extracted_at is also stored as S3 metadata ("extracted-at").
+    Together with the key it identifies this version of the file, which the
+    Snowflake loader uses to avoid loading the same file twice.
+    """
+    metadata = dict(metadata or {})
+    if "_extracted_at" in table.column_names and table.num_rows:
+        metadata["extracted-at"] = table["_extracted_at"][0].as_py().isoformat()
     buffer = io.BytesIO()
     pq.write_table(table, buffer, compression="snappy")
     s3_client().put_object(
@@ -99,7 +107,7 @@ def write_parquet(table: pa.Table, key: str, *, metadata: dict[str, str] | None 
         Key=key,
         Body=buffer.getvalue(),
         ContentType="application/vnd.apache.parquet",
-        Metadata=metadata or {},
+        Metadata=metadata,
     )
     log.info("Wrote %s rows to s3://%s/%s", table.num_rows, settings.RAW_LAKE_BUCKET, key)
     return key

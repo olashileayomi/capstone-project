@@ -1,12 +1,11 @@
 
 import boto3
 import snowflake.connector
-
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.serialization import (
     Encoding,
-    PrivateFormat,
     NoEncryption,
+    PrivateFormat,
 )
 
 AWS_REGION = "eu-central-1"
