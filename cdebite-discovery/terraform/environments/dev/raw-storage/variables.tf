@@ -6,6 +6,6 @@ variable "aws_region" {
 }
 
 #variable "raw_bucket_name" {
-  #description = "Globally unique CDEBite raw-data bucket name"
-  #type        = string
+#description = "Globally unique CDEBite raw-data bucket name"
+#type        = string
 #}
