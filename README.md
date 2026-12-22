@@ -24,7 +24,7 @@ Findings from the October 2026 data are under [Insights](#insights).
 The drawing shows the whole platform:
 - **Sources** on the left.
 - **Extraction and load** into the S3 raw lake.
-- **The Snowflake layers built by dbt:** RAW, staging, intermediate and marts.
+- **The Snowflake layers (transformation and serve) built by dbt:** RAW, staging, intermediate and marts.
 - **Around the pipeline:** Airflow orchestrates it from inside the Docker
   Hub image, and Terraform provisions the infrastructure.
 - **The intended consumers** on the right: BI dashboards, ML models and
