@@ -1,0 +1,72 @@
+# CD: build the CDEBite Airflow image (ingestion code + DAGs + dbt project)
+# and push it to Docker Hub, only after CI has passed on main.
+#
+# Repository secrets (Settings > Secrets and variables > Actions):
+#   DOCKERHUB_USERNAME   Docker Hub account name
+#   DOCKERHUB_TOKEN      Docker Hub access token with Read & Write scope
+#                        (Account settings > Personal access tokens), not the password
+#
+# Image: <DOCKERHUB_USERNAME>/cdebite-pipeline, tagged `latest` and `sha-<commit>`.
+# The image holds no secrets: AWS credentials are mounted at run time and every
+# other secret is read from AWS SSM.
+
+name: CD
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cd-main
+  cancel-in-progress: false
+
+jobs:
+  build-and-push:
+    name: Build and push to Docker Hub
+    runs-on: ubuntu-latest
+    # After CI: only when CI succeeded for a push to main (not a PR run)
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push')
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          # build exactly the commit CI tested
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      # Tag with the tested commit (github.sha is main's head on workflow_run)
+      - id: commit
+        env:
+          SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+        run: echo "short=${SHA::7}" >> "$GITHUB_OUTPUT"
+
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ secrets.DOCKERHUB_USERNAME }}/cdebite-pipeline
+          tags: |
+            type=raw,value=latest
+            type=raw,value=sha-${{ steps.commit.outputs.short }}
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: cdebite-discovery
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
