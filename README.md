@@ -19,7 +19,7 @@ Findings from the October 2026 data are under [Insights](#insights).
 
 ## Architecture
 
-![CDEBite data architecture: sources, S3 raw lake, Snowflake layers built with dbt, orchestrated by Airflow in a Docker image, provisioned with Terraform, and serving BI, ML and downstream tools](docs/images/cdebite-data-architecture.png)
+![CDEBite data architecture: sources, S3 raw lake, Snowflake layers built with dbt, orchestrated by Airflow in a Docker image, provisioned with Terraform, and serving BI, ML and downstream tools](docs/images/cde-bite-data-architecture.png)
 
 The drawing shows the whole platform:
 - **Sources** on the left.
@@ -58,7 +58,7 @@ flowchart LR
         AF{{Apache Airflow 3<br/>DAGs + ingestion code + dbt}}
     end
 
-    PG -- extract --> LAKE
+    PG -- incremental --> LAKE
     EV -- copy changed partitions --> LAKE
     GD -- snapshot --> LAKE
     LAKE -- PUT --> STAGE -- COPY INTO --> RAW

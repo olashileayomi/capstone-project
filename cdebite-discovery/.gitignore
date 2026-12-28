@@ -20,6 +20,7 @@ test-source/
 *tfplan*
 *.log.*
 .vscode/
+data/
 
 
 # Airflow / Docker
