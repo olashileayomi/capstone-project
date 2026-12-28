@@ -106,6 +106,9 @@ capstone-project/
 │   ├── ci.yml                    # lint + validate + test build (every PR and push to main)
 │   └── cd.yml                    # build and push the image to Docker Hub (after CI on main)
 ├── docs/images/                  # architecture drawing used in this README
+|__ README.me
+|__ .gitignore
+|
 └── cdebite-discovery/
     ├── airflow/
     │   ├── dags/                 # cdebite_daily, cdebite_gsheets_refresh, cdebite_full_backfill
